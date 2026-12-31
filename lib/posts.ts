@@ -116,6 +116,11 @@ export function getAllPosts(): Post[] {
   return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+export function postSummary(post: Post) {
+  const { title, slug, date, excerpt, tags, category, readingTime, tape } = post;
+  return { title, slug, date, excerpt, tags, category, readingTime, tape };
+}
+
 export function getPostBySlug(slug: string): Post | null {
   const all = getAllPosts();
   return all.find((p) => p.slug === slug) ?? null;

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { basename } from "node:path";
 
 // lib/posts.ts has `import "server-only"` which throws outside Next.js.
 // Mock it to a no-op so we can import the module in tests.
@@ -7,10 +8,10 @@ vi.mock("server-only", () => ({}));
 // vi.mock factories are hoisted to the top of the file, so any referenced
 // variable must also be hoisted via vi.hoisted().
 const mockFs = vi.hoisted(() => ({
-  existsSync: vi.fn<[], boolean>(),
+  existsSync: vi.fn<() => boolean>(),
   mkdirSync: vi.fn(),
-  readdirSync: vi.fn<[], string[]>(),
-  readFileSync: vi.fn<[unknown], string>(),
+  readdirSync: vi.fn<() => string[]>(),
+  readFileSync: vi.fn<(path: unknown) => string>(),
 }));
 
 // Mock the filesystem so tests are hermetic and don't read real content/posts/.
@@ -18,6 +19,7 @@ vi.mock("node:fs", () => ({ default: mockFs, ...mockFs }));
 
 import {
   getAllPosts,
+  postSummary,
   getPostBySlug,
   getAllTags,
   getAllCategories,
@@ -56,7 +58,7 @@ function setupFs(files: Record<string, string>) {
   mockFs.existsSync.mockReturnValue(true);
   mockFs.readdirSync.mockReturnValue(Object.keys(files));
   mockFs.readFileSync.mockImplementation((p: unknown) => {
-    const name = String(p).split("/").pop()!;
+    const name = basename(String(p));
     if (files[name] !== undefined) return files[name];
     throw new Error(`ENOENT: no such file: ${String(p)}`);
   });
@@ -70,6 +72,16 @@ beforeEach(() => {
 });
 
 // ── getAllPosts ────────────────────────────────────────────────────────────────
+
+it("keeps listing metadata separate from the article and search index", () => {
+  const metadata = {
+    title: "Field notes", slug: "field-notes", date: "2026-01-01", excerpt: "An excerpt",
+    category: "misc", tags: ["notes"], readingTime: "2 min", tape: "yellow",
+  };
+  expect(postSummary({
+    ...metadata, content: "Article", html: "<p>Article</p>", searchBlob: "article",
+  })).toEqual(metadata);
+});
 
 describe("getAllPosts", () => {
   it("returns parsed posts for each .md file", () => {
