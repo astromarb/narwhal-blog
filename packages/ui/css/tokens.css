@@ -1,0 +1,172 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap");
+
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --paper:   #f5f5f2;
+  --paper-2: #edede9;
+  --paper-3: #e4e4e0;
+
+  --ink:     #1a1a1a;
+  --ink-2:   #4a4a4a;
+  --ink-3:   #686868;
+  --a1:      #ff5a1f;
+  --a2:      #ffb800;
+  --a3:      #e11d48;
+  --ascii-pink: #ec4899;
+  --on-a2:   #1a1a1a;
+  --on-a3:   #fff;
+  --forest:  #0d2b52;
+  --f-display: "Space Grotesk", Arial, sans-serif;
+  --f-body:    "Inter", Arial, sans-serif;
+  --f-hand:    "Caveat", cursive;
+  --f-mono:    "JetBrains Mono", monospace;
+  --sec-gap:   80px;
+}
+
+/* ============================================================
+   NIGHT MODE — token overrides on html[data-field-mode="night"]
+   Scoped to html so specificity beats :root without !important.
+   The nav keeps its own local overrides and stays consistently dark.
+   ============================================================ */
+html[data-field-mode="night"] {
+  --paper:      #0f0e0c;
+  --paper-2:    #1a1917;
+  --paper-3:    #242320;
+  --ink:        #e2dbd0;
+  --ink-2:      #bcb6a9;
+  --ink-3:      #a29b90;
+  --a1:         #ff6b35;
+  --a2:         #ffb800;
+  --a3:         #f43f5e;
+  --ascii-pink: #f472b6;
+  --on-a2:      #1a1a1a;
+  --on-a3:      #fff;
+  --forest:     #93c5fd;  /* dark-bg readable blue */
+}
+
+/* Smooth crossfade on the most common theme-sensitive properties */
+html, body {
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+/* ── Eclipse wipe animation ──────────────────────────────────────────────
+   body::before is an overlay that expands as a clip-path circle from the
+   toggle button position. --fme holds the OLD paper color captured before
+   tokens change, so the wipe matches the previous theme, then fades to
+   reveal the new one.                                                    */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  pointer-events: none;
+  background: var(--fme, var(--paper));
+  clip-path: circle(0 at var(--fmx, 50%) var(--fmy, 50%));
+  opacity: 0;
+}
+
+@keyframes fieldModeEclipse {
+  0%   { opacity: 1;    clip-path: circle(0       at var(--fmx) var(--fmy)); }
+  42%  { opacity: 1;    clip-path: circle(150vmax at var(--fmx) var(--fmy)); }
+  78%  { opacity: 0.22; clip-path: circle(150vmax at var(--fmx) var(--fmy)); }
+  100% { opacity: 0;    clip-path: circle(150vmax at var(--fmx) var(--fmy)); }
+}
+
+html.field-mode-anim body::before {
+  animation: fieldModeEclipse 960ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 24px;
+  background: #141414;
+  color: #f5f5f2;
+  font: 600 13px/1 var(--f-mono);
+  letter-spacing: 0;
+}
+.site-nav .brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-right: auto;
+  font: 700 17px/1.1 var(--f-display);
+  white-space: nowrap;
+}
+.site-nav .mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--a1);
+  color: #141414;
+  border: 1.5px solid #f5f5f2;
+}
+.site-nav .tabs { display: flex; align-items: center; }
+.site-nav .tabs a {
+  padding: 11px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.site-nav .tabs a[aria-current] { color: #141414; background: #f5f5f2; }
+.site-nav .tabs a:hover, .site-nav button:hover { color: #141414; background: var(--a2); }
+.site-nav button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  cursor: pointer;
+}
+.site-nav .nav-menu { display: none; }
+.site-nav :focus-visible { outline: 2px solid var(--a2); outline-offset: 2px; }
+.site-nav .nav-search__field {
+  position: absolute;
+  right: 16px;
+  top: 100%;
+  background: var(--paper);
+  box-shadow: 0 6px 12px #0002;
+}
+.site-nav .nav-search__field input { font-size: 16px; height: 44px; }
+@media (max-width: 980px) {
+  .site-nav { padding: 0 14px; gap: 6px; }
+  .site-nav .nav-menu { display: grid; order: 1; }
+  .site-nav .tabs {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 14px 14px;
+    background: #141414;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+  }
+  .site-nav .tabs[data-open="true"] { display: grid; }
+  .site-nav .tabs a { padding: 15px 2px; }
+  .site-nav:has(.tabs[data-open="true"]) .nav-search__field { visibility: hidden; }
+}
+@media (max-width: 410px) {
+  .site-nav .brand { font-size: 14px; gap: 6px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::after, *::before {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

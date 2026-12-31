@@ -4,6 +4,7 @@ import WritingFilter from "@/components/WritingFilter";
 import KineticHeroTitle from "@/components/KineticHeroTitle";
 import {
   getAllPosts,
+  postSummary,
   getAllCategories,
   getCategoryCounts,
 } from "@/lib/posts";
@@ -12,7 +13,7 @@ import { getSiteConfig } from "@/lib/site-config";
 
 
 export default function HomePage() {
-  const posts = getAllPosts().map(({ html: _html, content: _content, ...p }) => p);
+  const posts = getAllPosts().map(post => ({ ...postSummary(post), searchBlob: post.searchBlob }));
   const categories = getAllCategories();
   const categoryCounts = getCategoryCounts();
   const site = getSiteConfig();

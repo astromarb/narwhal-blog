@@ -9,7 +9,8 @@ export default function BackButton() {
     try {
       const ref = document.referrer;
       if (ref && new URL(ref).pathname === "/archive") {
-        setHref("/archive");
+        const frame = requestAnimationFrame(() => setHref("/archive"));
+        return () => cancelAnimationFrame(frame);
       }
     } catch {}
   }, []);

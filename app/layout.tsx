@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { fieldModeBoot } from "../packages/ui/sites";
 import { getSiteConfig } from "@/lib/site-config";
 import LenisProvider from "@/components/LenisProvider";
 import { SearchProvider } from "@/components/SearchProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Marvin A. Lopez Acevedo",
+  title: "strata & signals · Marvin A. Lopez Acevedo",
   description: "Sporadic thoughts and ideas.",
   openGraph: {
     title: "Marvin A. Lopez Acevedo",
@@ -17,17 +18,6 @@ export const metadata: Metadata = {
   },
 };
 
-const fieldModeBoot = `
-  (() => {
-    try {
-      const stored = window.localStorage.getItem("marvinFieldMode");
-      document.documentElement.dataset.fieldMode = stored === "day" ? "day" : "night";
-    } catch {
-      document.documentElement.dataset.fieldMode = "night";
-    }
-  })();
-`.trim();
-
 export default function RootLayout({
   children,
 }: {
@@ -35,7 +25,7 @@ export default function RootLayout({
 }) {
   const { colors: c, fontSizes: fs } = getSiteConfig();
   const cssOverrides = `
-    :root {
+    html[data-field-mode="night"] {
       --paper:   ${c.paper};
       --paper-2: ${c.paper2};
       --paper-3: ${c.paper3};
@@ -45,6 +35,8 @@ export default function RootLayout({
       --a1:      ${c.a1};
       --a2:      ${c.a2};
       --a3:      ${c.a3};
+    }
+    :root {
       --hero-title-size: ${fs.heroTitle}px;
       --tagline-size: ${fs.tagline}px;
       --note-size: ${fs.noteText}px;
@@ -53,8 +45,10 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <head>
         <script dangerouslySetInnerHTML={{ __html: fieldModeBoot }} />
+      </head>
+      <body>
         {/* Inline override sits after globals.css link so it wins on cascade */}
         <style dangerouslySetInnerHTML={{ __html: cssOverrides }} />
         <SearchProvider>

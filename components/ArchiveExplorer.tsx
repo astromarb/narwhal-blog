@@ -36,7 +36,7 @@ function formatDate(d: string): string {
     const date = new Date(d);
     if (Number.isNaN(date.getTime())) return d;
     return date
-      .toLocaleDateString("en-US", { month: "short", day: "2-digit" })
+      .toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit" })
       .toLowerCase()
       .replace(",", "");
   } catch {
@@ -46,7 +46,7 @@ function formatDate(d: string): string {
 
 function getYear(d: string): string {
   try {
-    return String(new Date(d).getFullYear());
+    return String(new Date(d).getUTCFullYear());
   } catch {
     return "—";
   }

@@ -31,6 +31,7 @@ function formatDate(d: string): string {
     if (Number.isNaN(date.getTime())) return d;
     return date
       .toLocaleDateString("en-US", {
+        timeZone: "UTC",
         year: "numeric",
         month: "short",
         day: "2-digit",

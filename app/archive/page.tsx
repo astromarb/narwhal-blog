@@ -1,12 +1,12 @@
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import ArchiveExplorer from "@/components/ArchiveExplorer";
-import { getAllPosts, getAllCategories, getCategoryCounts } from "@/lib/posts";
+import { getAllPosts, getAllCategories, getCategoryCounts, postSummary } from "@/lib/posts";
 
 export const metadata = { title: "Archive" };
 
 export default function ArchivePage() {
-  const posts = getAllPosts().map(({ html: _html, content: _content, ...p }) => p);
+  const posts = getAllPosts().map(post => ({ ...postSummary(post), searchBlob: post.searchBlob }));
   const categories = getAllCategories();
   const categoryCounts = getCategoryCounts();
 

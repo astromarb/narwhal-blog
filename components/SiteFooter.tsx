@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./SiteFooter.css";
 import FooterScene from "./FooterScene";
 import EmailButton from "./EmailButton";
@@ -36,7 +37,7 @@ export default function SiteFooter({
 
       <div className="site-footer__inner">
         {!minimal && <section className="site-footer__identity">
-          <a href="/" className="site-footer__brand" aria-label="Marvin Lopez home">
+          <Link href="/" className="site-footer__brand" aria-label="Marvin Lopez home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/headshot.jpg"
@@ -51,7 +52,7 @@ export default function SiteFooter({
                 Sporadic thoughts on AI, physics, geoscience, gaming, society, and technology.
               </p>
             </span>
-          </a>
+          </Link>
         </section>}
 
         {!noLinks && (
@@ -101,7 +102,7 @@ export default function SiteFooter({
       <div className="site-footer__bottom">
         <p>© {year} Marvin A. Lopez Acevedo. All rights reserved.</p>
         <div className="site-footer__legal">
-          <a href="/#top">Top ↑</a>
+          <a href="#top">Top ↑</a>
           <a href="https://github.com/astromarb" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
