@@ -9,7 +9,16 @@ export const sites = {
     (local ? "http://localhost:3002" : "https://projects.marvinlopezacevedo.com"),
 };
 
+export const themes = ["folio", "dune", "graphite", "peat", "carbon", "canopy"] as const;
+
 export const fieldModeBoot = `(() => {
+  const themes = ${JSON.stringify(themes)};
+  let theme = themes[0];
+  try {
+    const value = document.cookie.match(/(?:^|; )marvinTheme=([^;]+)/)?.[1] || localStorage.getItem("marvinTheme");
+    if (themes.includes(value)) theme = value;
+  } catch {}
+  document.documentElement.dataset.palette = theme;
   let mode = "day";
   try {
     const saved = document.cookie.match(/(?:^|; )marvinFieldMode=(night|day)(?:;|$)/);

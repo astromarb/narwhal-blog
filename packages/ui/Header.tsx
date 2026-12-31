@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import FieldModeToggle from "./FieldModeToggle";
+import ThemePicker from "./ThemePicker";
 import { sites } from "./sites";
 
 const sections = ["home", "about", "work", "gallery", "contact"];
@@ -54,7 +55,7 @@ export default function Header({ site, children, onNavigate }: Props) {
     }} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }} onClick={(event) => {
-      if (event.target instanceof Element && event.target.closest(".nav-search, .field-mode-btn")) setOpen(false);
+      if (event.target instanceof Element && event.target.closest(".nav-search, .field-mode-btn, .theme-picker")) setOpen(false);
     }}>
       <a className="brand" href={home ? "#home" : main + "/"} onClick={() => setOpen(false)}>
         <span className="mark" aria-hidden="true">M</span>
@@ -76,6 +77,7 @@ export default function Header({ site, children, onNavigate }: Props) {
         ))}
       </nav>
       {children}
+      <ThemePicker />
       <FieldModeToggle />
     </header>
   );
